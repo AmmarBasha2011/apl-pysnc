@@ -1,0 +1,266 @@
+"""مولّد تلقائياً — مكتبة pysnc لـ APL.
+
+مكتبة pysnc للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية pysnc، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+PYSNC_FUNCS = {
+    "بيسنك_اتاتشمينت_اتاتشمينت": "pysnc.attachment.Attachment",
+    "بيسنك_اتاتشمينت_اتاتشمينت_أضف_اتاتشمينت": "pysnc.attachment.Attachment.add_attachment",
+    "بيسنك_اتاتشمينت_اتاتشمينت_أضف_كويري": "pysnc.attachment.Attachment.add_query",
+    "بيسنك_اتاتشمينت_اتاتشمينت_احذف": "pysnc.attachment.Attachment.delete",
+    "بيسنك_اتاتشمينت_اتاتشمينت_اس_تيمب_ملف": "pysnc.attachment.Attachment.as_temp_file",
+    "بيسنك_اتاتشمينت_اتاتشمينت_اقرأ": "pysnc.attachment.Attachment.read",
+    "بيسنك_اتاتشمينت_اتاتشمينت_اكتب_إلى": "pysnc.attachment.Attachment.write_to",
+    "بيسنك_اتاتشمينت_اتاتشمينت_التالي": "pysnc.attachment.Attachment.next",
+    "بيسنك_اتاتشمينت_اتاتشمينت_جلب": "pysnc.attachment.Attachment.get",
+    "بيسنك_اتاتشمينت_اتاتشمينت_جلب_لينك": "pysnc.attachment.Attachment.get_link",
+    "بيسنك_اتاتشمينت_اتاتشمينت_ريدلينيس": "pysnc.attachment.Attachment.readlines",
+    "بيسنك_اتاتشمينت_اتاتشمينت_كويري": "pysnc.attachment.Attachment.query",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت": "pysnc.asyncio.attachment.AsyncAttachment",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_أضف_اتاتشمينت": "pysnc.asyncio.attachment.AsyncAttachment.add_attachment",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_احذف": "pysnc.asyncio.attachment.AsyncAttachment.delete",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_اس_تيمب_ملف": "pysnc.asyncio.attachment.AsyncAttachment.as_temp_file",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_اقرأ": "pysnc.asyncio.attachment.AsyncAttachment.read",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_اكتب_إلى": "pysnc.asyncio.attachment.AsyncAttachment.write_to",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_التالي": "pysnc.asyncio.attachment.AsyncAttachment.next",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_جلب": "pysnc.asyncio.attachment.AsyncAttachment.get",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_ريدلينيس": "pysnc.asyncio.attachment.AsyncAttachment.readlines",
+    "بيسنك_اسينسيو_اتاتشمينت_اسينك_اتاتشمينت_كويري": "pysnc.asyncio.attachment.AsyncAttachment.query",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_JWT_اوث": "pysnc.asyncio.auth.AsyncServiceNowJWTAuth",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_JWT_اوث_اسينك_اوث_فلو": "pysnc.asyncio.auth.AsyncServiceNowJWTAuth.async_auth_flow",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_باسورد_جرانت_فلو": "pysnc.asyncio.auth.AsyncServiceNowPasswordGrantFlow",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_باسورد_جرانت_فلو_اوثوريزاتيون_ورل": "pysnc.asyncio.auth.AsyncServiceNowPasswordGrantFlow.authorization_url",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_باسورد_جرانت_فلو_اوثينتيكات": "pysnc.asyncio.auth.AsyncServiceNowPasswordGrantFlow.authenticate",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_فلو": "pysnc.asyncio.auth.AsyncServiceNowFlow",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_فلو_اوثينتيكات": "pysnc.asyncio.auth.AsyncServiceNowFlow.authenticate",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_كلينت_كريدينتيالس_فلو": "pysnc.asyncio.auth.AsyncServiceNowClientCredentialsFlow",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_كلينت_كريدينتيالس_فلو_اوثوريزاتيون_ورل": "pysnc.asyncio.auth.AsyncServiceNowClientCredentialsFlow.authorization_url",
+    "بيسنك_اسينسيو_اوث_اسينك_سيرفيك_نو_كلينت_كريدينتيالس_فلو_اوثينتيكات": "pysnc.asyncio.auth.AsyncServiceNowClientCredentialsFlow.authenticate",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد": "pysnc.asyncio.record.AsyncGlideRecord",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_أدرج": "pysnc.asyncio.record.AsyncGlideRecord.insert",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_أضف_اتاتشمينت": "pysnc.asyncio.record.AsyncGlideRecord.add_attachment",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_إلى_بانداس": "pysnc.asyncio.record.AsyncGlideRecord.to_pandas",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_احذف": "pysnc.asyncio.record.AsyncGlideRecord.delete",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_احذف_مولتيبل": "pysnc.asyncio.record.AsyncGlideRecord.delete_multiple",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_اسحب_ريكورد": "pysnc.asyncio.record.AsyncGlideRecord.pop_record",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_التالي": "pysnc.asyncio.record.AsyncGlideRecord.next",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_جلب": "pysnc.asyncio.record.AsyncGlideRecord.get",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_جلب_اتاتشمينتس": "pysnc.asyncio.record.AsyncGlideRecord.get_attachments",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_حدّث": "pysnc.asyncio.record.AsyncGlideRecord.update",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_حدّث_مولتيبل": "pysnc.asyncio.record.AsyncGlideRecord.update_multiple",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_سيرياليز_كل": "pysnc.asyncio.record.AsyncGlideRecord.serialize_all",
+    "بيسنك_اسينسيو_ريكورد_اسينك_جليد_ريكورد_كويري": "pysnc.asyncio.record.AsyncGlideRecord.query",
+    "بيسنك_اسينسيو_كلينت_اسينك_API": "pysnc.asyncio.client.AsyncAPI",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API": "pysnc.asyncio.client.AsyncAttachmentAPI",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_احذف": "pysnc.asyncio.client.AsyncAttachmentAPI.delete",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_جلب": "pysnc.asyncio.client.AsyncAttachmentAPI.get",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_جلب_ملف": "pysnc.asyncio.client.AsyncAttachmentAPI.get_file",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_قائمة": "pysnc.asyncio.client.AsyncAttachmentAPI.list",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_وبلود_ملف": "pysnc.asyncio.client.AsyncAttachmentAPI.upload_file",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API": "pysnc.asyncio.client.AsyncBatchAPI",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_احذف": "pysnc.asyncio.client.AsyncBatchAPI.delete",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_باتش": "pysnc.asyncio.client.AsyncBatchAPI.patch",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_بوت": "pysnc.asyncio.client.AsyncBatchAPI.put",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_بوست": "pysnc.asyncio.client.AsyncBatchAPI.post",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_جلب": "pysnc.asyncio.client.AsyncBatchAPI.get",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_قائمة": "pysnc.asyncio.client.AsyncBatchAPI.list",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_يكسيكوت": "pysnc.asyncio.client.AsyncBatchAPI.execute",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API": "pysnc.asyncio.client.AsyncTableAPI",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_احذف": "pysnc.asyncio.client.AsyncTableAPI.delete",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_باتش": "pysnc.asyncio.client.AsyncTableAPI.patch",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_بوت": "pysnc.asyncio.client.AsyncTableAPI.put",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_بوست": "pysnc.asyncio.client.AsyncTableAPI.post",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_جلب": "pysnc.asyncio.client.AsyncTableAPI.get",
+    "بيسنك_اسينسيو_كلينت_اسينك_تابل_API_قائمة": "pysnc.asyncio.client.AsyncTableAPI.list",
+    "بيسنك_اسينسيو_كلينت_اسينك_سيرفيك_نو_كلينت": "pysnc.asyncio.client.AsyncServiceNowClient",
+    "بيسنك_اسينسيو_كلينت_اسينك_سيرفيك_نو_كلينت_أغلق": "pysnc.asyncio.client.AsyncServiceNowClient.close",
+    "بيسنك_اسينسيو_كلينت_اسينك_سيرفيك_نو_كلينت_اتاتشمينت": "pysnc.asyncio.client.AsyncServiceNowClient.Attachment",
+    "بيسنك_اسينسيو_كلينت_اسينك_سيرفيك_نو_كلينت_جليد_ريكورد": "pysnc.asyncio.client.AsyncServiceNowClient.GlideRecord",
+    "بيسنك_اوث_سيرفيك_نو_JWT_اوث": "pysnc.auth.ServiceNowJWTAuth",
+    "بيسنك_اوث_سيرفيك_نو_باسورد_جرانت_فلو": "pysnc.auth.ServiceNowPasswordGrantFlow",
+    "بيسنك_اوث_سيرفيك_نو_باسورد_جرانت_فلو_اوثوريزاتيون_ورل": "pysnc.auth.ServiceNowPasswordGrantFlow.authorization_url",
+    "بيسنك_اوث_سيرفيك_نو_باسورد_جرانت_فلو_اوثينتيكات": "pysnc.auth.ServiceNowPasswordGrantFlow.authenticate",
+    "بيسنك_اوث_سيرفيك_نو_فلو": "pysnc.auth.ServiceNowFlow",
+    "بيسنك_اوث_سيرفيك_نو_فلو_اوثينتيكات": "pysnc.auth.ServiceNowFlow.authenticate",
+    "بيسنك_اوث_سيرفيك_نو_كلينت_كريدينتيالس_فلو": "pysnc.auth.ServiceNowClientCredentialsFlow",
+    "بيسنك_اوث_سيرفيك_نو_كلينت_كريدينتيالس_فلو_اوثوريزاتيون_ورل": "pysnc.auth.ServiceNowClientCredentialsFlow.authorization_url",
+    "بيسنك_اوث_سيرفيك_نو_كلينت_كريدينتيالس_فلو_اوثينتيكات": "pysnc.auth.ServiceNowClientCredentialsFlow.authenticate",
+    "بيسنك_ريكورد_جليد_ريكورد": "pysnc.record.GlideRecord",
+    "بيسنك_ريكورد_جليد_ريكورد_أدرج": "pysnc.record.GlideRecord.insert",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_اتاتشمينت": "pysnc.record.GlideRecord.add_attachment",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_اربط_كويري": "pysnc.record.GlideRecord.add_join_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_اكتيف_كويري": "pysnc.record.GlideRecord.add_active_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_رل_كويري": "pysnc.record.GlideRecord.add_rl_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_كويري": "pysnc.record.GlideRecord.add_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_نوت_نول_كويري": "pysnc.record.GlideRecord.add_not_null_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_نول_كويري": "pysnc.record.GlideRecord.add_null_query",
+    "بيسنك_ريكورد_جليد_ريكورد_أضف_ينكوديد_كويري": "pysnc.record.GlideRecord.add_encoded_query",
+    "بيسنك_ريكورد_جليد_ريكورد_إلى_بانداس": "pysnc.record.GlideRecord.to_pandas",
+    "بيسنك_ريكورد_جليد_ريكورد_احذف": "pysnc.record.GlideRecord.delete",
+    "بيسنك_ريكورد_جليد_ريكورد_احذف_مولتيبل": "pysnc.record.GlideRecord.delete_multiple",
+    "بيسنك_ريكورد_جليد_ريكورد_اسحب_ريكورد": "pysnc.record.GlideRecord.pop_record",
+    "بيسنك_ريكورد_جليد_ريكورد_التالي": "pysnc.record.GlideRecord.next",
+    "بيسنك_ريكورد_جليد_ريكورد_تشانجيس": "pysnc.record.GlideRecord.changes",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب": "pysnc.record.GlideRecord.get",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_اتاتشمينتس": "pysnc.record.GlideRecord.get_attachments",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_ديسبلي_قيمة": "pysnc.record.GlideRecord.get_display_value",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_رو_عدد": "pysnc.record.GlideRecord.get_row_count",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_فريد_اسم": "pysnc.record.GlideRecord.get_unique_name",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_قيمة": "pysnc.record.GlideRecord.get_value",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_لينك": "pysnc.record.GlideRecord.get_link",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_لينك_قائمة": "pysnc.record.GlideRecord.get_link_list",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_يليمينت": "pysnc.record.GlideRecord.get_element",
+    "بيسنك_ريكورد_جليد_ريكورد_جلب_ينكوديد_كويري": "pysnc.record.GlideRecord.get_encoded_query",
+    "بيسنك_ريكورد_جليد_ريكورد_حدّث": "pysnc.record.GlideRecord.update",
+    "بيسنك_ريكورد_جليد_ريكورد_حدّث_مولتيبل": "pysnc.record.GlideRecord.update_multiple",
+    "بيسنك_ريكورد_جليد_ريكورد_ريويند": "pysnc.record.GlideRecord.rewind",
+    "بيسنك_ريكورد_جليد_ريكورد_سيرياليز": "pysnc.record.GlideRecord.serialize",
+    "بيسنك_ريكورد_جليد_ريكورد_سيرياليز_كل": "pysnc.record.GlideRecord.serialize_all",
+    "بيسنك_ريكورد_جليد_ريكورد_ضبط_جديد_جويد_قيمة": "pysnc.record.GlideRecord.set_new_guid_value",
+    "بيسنك_ريكورد_جليد_ريكورد_ضبط_ديسبلي_قيمة": "pysnc.record.GlideRecord.set_display_value",
+    "بيسنك_ريكورد_جليد_ريكورد_ضبط_قيمة": "pysnc.record.GlideRecord.set_value",
+    "بيسنك_ريكورد_جليد_ريكورد_ضبط_لينك": "pysnc.record.GlideRecord.set_link",
+    "بيسنك_ريكورد_جليد_ريكورد_كويري": "pysnc.record.GlideRecord.query",
+    "بيسنك_ريكورد_جليد_ريكورد_هل_جديد_ريكورد": "pysnc.record.GlideRecord.is_new_record",
+    "بيسنك_ريكورد_جليد_ريكورد_وردير_حسب": "pysnc.record.GlideRecord.order_by",
+    "بيسنك_ريكورد_جليد_ريكورد_وردير_حسب_ديسك": "pysnc.record.GlideRecord.order_by_desc",
+    "بيسنك_ريكورد_جليد_ريكورد_يملك_التالي": "pysnc.record.GlideRecord.has_next",
+    "بيسنك_ريكورد_جليد_ريكورد_ينيتياليز": "pysnc.record.GlideRecord.initialize",
+    "بيسنك_ريكورد_جليد_يليمينت": "pysnc.record.GlideElement",
+    "بيسنك_ريكورد_جليد_يليمينت_تاريخ_قيمة": "pysnc.record.GlideElement.date_value",
+    "بيسنك_ريكورد_جليد_يليمينت_تاريخ_نوميريك_قيمة": "pysnc.record.GlideElement.date_numeric_value",
+    "بيسنك_ريكورد_جليد_يليمينت_تشانجيس": "pysnc.record.GlideElement.changes",
+    "بيسنك_ريكورد_جليد_يليمينت_جلب_اسم": "pysnc.record.GlideElement.get_name",
+    "بيسنك_ريكورد_جليد_يليمينت_جلب_ديسبلي_قيمة": "pysnc.record.GlideElement.get_display_value",
+    "بيسنك_ريكورد_جليد_يليمينت_جلب_قيمة": "pysnc.record.GlideElement.get_value",
+    "بيسنك_ريكورد_جليد_يليمينت_جلب_لينك": "pysnc.record.GlideElement.get_link",
+    "بيسنك_ريكورد_جليد_يليمينت_سيرياليز": "pysnc.record.GlideElement.serialize",
+    "بيسنك_ريكورد_جليد_يليمينت_ضبط_تاريخ_نوميريك_قيمة": "pysnc.record.GlideElement.set_date_numeric_value",
+    "بيسنك_ريكورد_جليد_يليمينت_ضبط_ديسبلي_قيمة": "pysnc.record.GlideElement.set_display_value",
+    "بيسنك_ريكورد_جليد_يليمينت_ضبط_قيمة": "pysnc.record.GlideElement.set_value",
+    "بيسنك_ريكورد_جليد_يليمينت_ضبط_لينك": "pysnc.record.GlideElement.set_link",
+    "بيسنك_ريكورد_جليد_يليمينت_نيل": "pysnc.record.GlideElement.nil",
+    "بيسنك_كلينت_API": "pysnc.client.API",
+    "بيسنك_كلينت_اتاتشمينت_API": "pysnc.client.AttachmentAPI",
+    "بيسنك_كلينت_اتاتشمينت_API_احذف": "pysnc.client.AttachmentAPI.delete",
+    "بيسنك_كلينت_اتاتشمينت_API_جلب": "pysnc.client.AttachmentAPI.get",
+    "بيسنك_كلينت_اتاتشمينت_API_جلب_ملف": "pysnc.client.AttachmentAPI.get_file",
+    "بيسنك_كلينت_اتاتشمينت_API_قائمة": "pysnc.client.AttachmentAPI.list",
+    "بيسنك_كلينت_اتاتشمينت_API_وبلود_ملف": "pysnc.client.AttachmentAPI.upload_file",
+    "بيسنك_كلينت_باتش_API": "pysnc.client.BatchAPI",
+    "بيسنك_كلينت_باتش_API_احذف": "pysnc.client.BatchAPI.delete",
+    "بيسنك_كلينت_باتش_API_باتش": "pysnc.client.BatchAPI.patch",
+    "بيسنك_كلينت_باتش_API_بوت": "pysnc.client.BatchAPI.put",
+    "بيسنك_كلينت_باتش_API_بوست": "pysnc.client.BatchAPI.post",
+    "بيسنك_كلينت_باتش_API_جلب": "pysnc.client.BatchAPI.get",
+    "بيسنك_كلينت_باتش_API_قائمة": "pysnc.client.BatchAPI.list",
+    "بيسنك_كلينت_باتش_API_يكسيكوت": "pysnc.client.BatchAPI.execute",
+    "بيسنك_كلينت_تابل_API": "pysnc.client.TableAPI",
+    "بيسنك_كلينت_تابل_API_احذف": "pysnc.client.TableAPI.delete",
+    "بيسنك_كلينت_تابل_API_باتش": "pysnc.client.TableAPI.patch",
+    "بيسنك_كلينت_تابل_API_بوت": "pysnc.client.TableAPI.put",
+    "بيسنك_كلينت_تابل_API_بوست": "pysnc.client.TableAPI.post",
+    "بيسنك_كلينت_تابل_API_جلب": "pysnc.client.TableAPI.get",
+    "بيسنك_كلينت_تابل_API_قائمة": "pysnc.client.TableAPI.list",
+    "بيسنك_كلينت_سيرفيك_نو_كلينت": "pysnc.client.ServiceNowClient",
+    "بيسنك_كلينت_سيرفيك_نو_كلينت_اتاتشمينت": "pysnc.client.ServiceNowClient.Attachment",
+    "بيسنك_كلينت_سيرفيك_نو_كلينت_جليد_ريكورد": "pysnc.client.ServiceNowClient.GlideRecord",
+    "بيسنك_كلينت_سيرفيك_نو_كلينت_جويس_هل_سيس_يد": "pysnc.client.ServiceNowClient.guess_is_sys_id",
+    "بيسنك_كويري_RL_كويري": "pysnc.query.RLQuery",
+    "بيسنك_كويري_RL_كويري_جينيرات_كويري": "pysnc.query.RLQuery.generate_query",
+    "بيسنك_كويري_أساس_شرط": "pysnc.query.BaseCondition",
+    "بيسنك_كويري_أساس_شرط_جينيرات": "pysnc.query.BaseCondition.generate",
+    "بيسنك_كويري_اربط_كويري": "pysnc.query.JoinQuery",
+    "بيسنك_كويري_اربط_كويري_جينيرات_كويري": "pysnc.query.JoinQuery.generate_query",
+    "بيسنك_كويري_كويري": "pysnc.query.Query",
+    "بيسنك_كويري_كويري_أضف_اربط_كويري": "pysnc.query.Query.add_join_query",
+    "بيسنك_كويري_كويري_أضف_اكتيف_كويري": "pysnc.query.Query.add_active_query",
+    "بيسنك_كويري_كويري_أضف_رل_كويري": "pysnc.query.Query.add_rl_query",
+    "بيسنك_كويري_كويري_أضف_كويري": "pysnc.query.Query.add_query",
+    "بيسنك_كويري_كويري_أضف_نوت_نول_كويري": "pysnc.query.Query.add_not_null_query",
+    "بيسنك_كويري_كويري_أضف_نول_كويري": "pysnc.query.Query.add_null_query",
+    "بيسنك_كويري_كويري_جينيرات_كويري": "pysnc.query.Query.generate_query",
+    "بيسنك_كويري_كويري_شرط": "pysnc.query.QueryCondition",
+    "بيسنك_كويري_كويري_شرط_أضف_ور_شرط": "pysnc.query.QueryCondition.add_or_condition",
+    "بيسنك_كويري_كويري_شرط_جينيرات": "pysnc.query.QueryCondition.generate",
+    "بيسنك_كويري_ور_شرط": "pysnc.query.OrCondition",
+    "بيسنك_كويري_ور_شرط_جينيرات": "pysnc.query.OrCondition.generate",
+    "بيسنك_وتيلس_جلب_ينستانك": "pysnc.utils.get_instance",
+    "بيسنك_وتيلس_موك_هيديرس": "pysnc.utils.MockHeaders",
+    "بيسنك_وتيلس_موك_هيديرس_جلب_كل": "pysnc.utils.MockHeaders.get_all",
+    "بيسنك_وتيلس_موك_هيديرس_جيثيديرس": "pysnc.utils.MockHeaders.getheaders",
+    "بيسنك_يكسيبتيونس_أدرج_استثناء": "pysnc.exceptions.InsertException",
+    "بيسنك_يكسيبتيونس_احذف_استثناء": "pysnc.exceptions.DeleteException",
+    "بيسنك_يكسيبتيونس_اكل_كويري_استثناء": "pysnc.exceptions.AclQueryException",
+    "بيسنك_يكسيبتيونس_اوثوريزاتيون_استثناء": "pysnc.exceptions.AuthorizationException",
+    "بيسنك_يكسيبتيونس_اوثينتيكاتيون_استثناء": "pysnc.exceptions.AuthenticationException",
+    "بيسنك_يكسيبتيونس_حدّث_استثناء": "pysnc.exceptions.UpdateException",
+    "بيسنك_يكسيبتيونس_رول_استثناء": "pysnc.exceptions.RoleException",
+    "بيسنك_يكسيبتيونس_ريسبونس_استثناء": "pysnc.exceptions.ResponseException",
+    "بيسنك_يكسيبتيونس_ريست_استثناء": "pysnc.exceptions.RestException",
+    "بيسنك_يكسيبتيونس_ريكويست_استثناء": "pysnc.exceptions.RequestException",
+    "بيسنك_يكسيبتيونس_نو_ريكورد_استثناء": "pysnc.exceptions.NoRecordException",
+    "بيسنك_يكسيبتيونس_نوت_فاوند_استثناء": "pysnc.exceptions.NotFoundException",
+    "بيسنك_يكسيبتيونس_وبلود_استثناء": "pysnc.exceptions.UploadException",
+    "بيسنك_يكسيبتيونس_يفالواتيون_استثناء": "pysnc.exceptions.EvaluationException",
+    "بيسنك_يكسيبتيونس_ينستانك_استثناء": "pysnc.exceptions.InstanceException",
+}
+
+PYSNC_CONSTS = {
+    "بيسنك_TYPE_تشيكينج": "pysnc.TYPE_CHECKING",
+    "بيسنك_اتاتشمينت_اتاتشمينت_MAX_MEM_SIZE": "pysnc.attachment.Attachment.MAX_MEM_SIZE",
+    "بيسنك_اسينسيو_اتاتشمينت_TYPE_تشيكينج": "pysnc.asyncio.attachment.TYPE_CHECKING",
+    "بيسنك_اسينسيو_اوث_JWT_GRANT_TYPE": "pysnc.asyncio.auth.JWT_GRANT_TYPE",
+    "بيسنك_اسينسيو_ريكورد_TYPE_تشيكينج": "pysnc.asyncio.record.TYPE_CHECKING",
+    "بيسنك_اسينسيو_كلينت_اسينك_اتاتشمينت_API_API_فيرسيون": "pysnc.asyncio.client.AsyncAttachmentAPI.API_VERSION",
+    "بيسنك_اسينسيو_كلينت_اسينك_باتش_API_API_فيرسيون": "pysnc.asyncio.client.AsyncBatchAPI.API_VERSION",
+    "بيسنك_اوث_JWT_GRANT_TYPE": "pysnc.auth.JWT_GRANT_TYPE",
+    "بيسنك_تيميستامب_فورمات": "pysnc.TIMESTAMP_FORMAT",
+    "بيسنك_ريكورد_TYPE_تشيكينج": "pysnc.record.TYPE_CHECKING",
+    "بيسنك_ريكورد_تيميستامب_فورمات": "pysnc.record.TIMESTAMP_FORMAT",
+    "بيسنك_كلينت_اتاتشمينت_API_API_فيرسيون": "pysnc.client.AttachmentAPI.API_VERSION",
+    "بيسنك_كلينت_باتش_API_API_فيرسيون": "pysnc.client.BatchAPI.API_VERSION",
+}
+
+IMPORT_MODULES = ['pysnc', 'pysnc.asyncio.attachment', 'pysnc.asyncio.auth', 'pysnc.asyncio.client', 'pysnc.asyncio.record', 'pysnc.attachment', 'pysnc.auth', 'pysnc.client', 'pysnc.exceptions', 'pysnc.query', 'pysnc.record', 'pysnc.utils']
+IMPORT_CHECK = r"(?<![\w.])(?:pysnc)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+PYSNC_HELP = [
+    "# pysnc - مكتبة pysnc للغة APL",
+]
+
+_PYSNC_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _pysnc_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in PYSNC_CONSTS:
+        return PYSNC_CONSTS[word]
+    if word in PYSNC_FUNCS:
+        return PYSNC_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def PYSNC_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _PYSNC_TOKEN.sub(_pysnc_replace, text)
