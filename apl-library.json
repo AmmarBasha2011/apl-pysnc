@@ -1,20 +1,20 @@
 {
-  "name": "pysnc",
-  "package": "pysnc",
-  "version": "1.0.0",
-  "title": "مكتبة pysnc — مكتبة pysnc للغة APL للغة APL",
-  "description": "مكتبة pysnc للغة APL. كلمات عربية للغة APL تلف حزمة pysnc.",
-  "entry": "pysnc_funcs.py",
-  "license": "PSF-2.0",
-  "python": ">=3.9",
-  "requires": [
-    "pysnc"
-  ],
-  "libraries": [],
-  "keywords": [
-    "apl",
-    "arabic",
-    "pysnc"
-  ],
-  "homepage": "https://github.com/AmmarBasha2011/apl-pysnc"
+ "name": "pysnc",
+ "package": "pysnc",
+ "version": "1.0.0",
+ "title": "مكتبة pysnc للغة APL",
+ "description": "مكتبة pysnc للغة APL. كلمات عربية للغة APL تلف حزمة pysnc.",
+ "entry": "pysnc_funcs.py",
+ "license": "PSF-2.0",
+ "python": ">=3.9",
+ "requires": [
+  "pysnc"
+ ],
+ "libraries": [],
+ "keywords": [
+  "apl",
+  "arabic",
+  "pysnc"
+ ],
+ "homepage": "https://github.com/AmmarBasha2011/apl-pysnc"
 }
